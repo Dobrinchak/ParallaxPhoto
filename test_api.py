@@ -137,12 +137,10 @@ class ApiTests(unittest.TestCase):
         message = self.smtp.send_message.call_args.args[0]
         self.assertEqual(message["To"], "client@example.com")
         body = message.get_content()
-        page = api.replace("/galleries/", "/g/")
-        self.assertIn("https://gallery.example.com" + page, body)
+        self.assertIn("https://gallery.example.com" + api, body)
         code = body.split("access code: ")[1].split()[0]
         self.assertRegex(code, "^[A-Z0-9]{6}$")
         c.auth = None
-        self.assertEqual(c.get(page).status_code, 200)
         photo = api + "/photos/" + self.photo
         for path in (api, photo, api + "/download"):
             self.assertEqual(c.get(path).status_code, 401)
@@ -159,7 +157,7 @@ class ApiTests(unittest.TestCase):
         with ZipFile(BytesIO(c.get(api + "/download").content)) as archive:
             self.assertEqual(archive.read("0001-a.png"), self.original)
         with patch("app.gallery.utc_now", return_value=datetime(2031, 2, 28, 10)):
-            for path in (page, api, photo, api + "/download"):
+            for path in (api, photo, api + "/download"):
                 self.assertEqual(c.get(path).status_code, 410)
         c.auth = ("one@example.com", "secret")
         self.assertEqual(c.post(url + "/unpublish").status_code, 200)

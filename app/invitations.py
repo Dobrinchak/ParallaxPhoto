@@ -50,7 +50,7 @@ def send_invitation(recipient, token, code, expires):
     message["To"] = recipient
     message["Subject"] = "Your private photo gallery is ready"
     message.set_content(
-        f"Open your gallery: {base}/g/{token}\n\n"
+        f"Gallery API: {base}/galleries/{token}\n\n"
         f"Your access code: {code}\n\n"
         f"View or download your photographs until {expires:%Y-%m-%d %H:%M} UTC."
     )

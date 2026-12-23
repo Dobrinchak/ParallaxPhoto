@@ -57,11 +57,6 @@ def authorized(request: Request, shoot: Active):
 Gallery = Annotated[Photoshoot, Depends(authorized)]
 
 
-@router.get("/g/{token}", response_class=FileResponse)
-async def page(shoot: Active):
-    return FileResponse(Path(__file__).with_name("gallery.html"), headers=PRIVATE)
-
-
 @router.post("/galleries/{token}/unlock", status_code=204)
 async def unlock(payload: Unlock, shoot: Active, session: Session, request: Request):
     now = utc_now()

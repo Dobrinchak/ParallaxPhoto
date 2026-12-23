@@ -20,7 +20,7 @@ Create your own admin email and password when prompted. Run the admin command on
 
 To enable publishing, copy `.env.example` to `.env` in the project root. Set PUBLIC_BASE_URL to http://127.0.0.1:8000 and fill in SMTP_HOST, SMTP_FROM and any required SMTP_USER and SMTP_PASSWORD. Use port 587 for STARTTLS or 465 for implicit TLS. Generate a private GALLERY_SECRET with `uv run python -c "import secrets; print(secrets.token_urlsafe(48))"`. Restart the server.
 
-Publishing sends a real email to the client address.
+Publishing sends a real email with the gallery API URL and access code. There is no browser gallery. Send the code as JSON to `POST /galleries/{token}/unlock` and keep the returned cookie for gallery and download requests.
 
 ## Tests
 
