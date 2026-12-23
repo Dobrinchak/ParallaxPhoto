@@ -1,0 +1,226 @@
+{
+  "info": {
+    "name": "ParallaxPhoto",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create draft",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/photoshoots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample gallery\",\n  \"client_email\": \"{{clientEmail}}\",\n  \"shoot_datetime\": \"2026-12-01T10:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set(\"shootId\", pm.response.json().id);",
+                  "  pm.collectionVariables.set(\"token\", pm.response.json().public_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List shoots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/photoshoots"
+          }
+        },
+        {
+          "name": "Get draft",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}"
+          }
+        },
+        {
+          "name": "Edit title",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Winter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change theme",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}/theme",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"theme\": \"dark\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload photo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}/photos",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set(\"photoId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View original",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}/photos/{{photoId}}"
+          }
+        },
+        {
+          "name": "Publish",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}/publish"
+          }
+        }
+      ],
+      "auth": {
+        "type": "basic",
+        "basic": [
+          {
+            "key": "username",
+            "value": "{{adminEmail}}",
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "value": "{{adminPassword}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Client",
+      "item": [
+        {
+          "name": "Unlock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/galleries/{{token}}/unlock",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Gallery",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/galleries/{{token}}"
+          }
+        },
+        {
+          "name": "Download photo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/galleries/{{token}}/photos/{{photoId}}?download=true"
+          }
+        },
+        {
+          "name": "Download ZIP",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/galleries/{{token}}/download"
+          }
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "Revoke access",
+      "item": [
+        {
+          "name": "Unpublish",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/photoshoots/{{shootId}}/unpublish"
+          }
+        }
+      ],
+      "auth": {
+        "type": "basic",
+        "basic": [
+          {
+            "key": "username",
+            "value": "{{adminEmail}}",
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "value": "{{adminPassword}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ]
+}
